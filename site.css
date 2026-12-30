@@ -301,7 +301,6 @@ dialog{border-radius:16px}
 }
 
 .art.kosmos img{object-position:25% center}
-.grid .card[data-key="moda"] .open-project:after{background:linear-gradient(transparent,#000b)}
 .grid .card[data-key="kosmos"] .open-project:after{background:linear-gradient(transparent,#000 95%)}
 .art.nix{background:#fff}
 .art.nix img{object-fit:contain;transform:translateY(-3%) scale(1.43)}
@@ -320,7 +319,6 @@ dialog{border-radius:16px}
 #case[data-key=shift]{--tint:#263967;--edge:#080f23}
 #case[data-key=crush]{--tint:#59283a;--edge:#190c13}
 #case[data-key=kosmos]{--tint:#252530;--edge:#070709}
-#case[data-key=moda]{--tint:#463633;--edge:#171111}
 #case[data-key=nix]{background:white;color:#101010;color-scheme:light}
 #case[data-key=nix] :is(.icon-button,#position,#share,.dialog-copy p){color:#343438}
 #case[data-key=nix] .pill{color:white;background:#121212}
@@ -337,8 +335,6 @@ dialog{border-radius:16px}
 .aurora{background:radial-gradient(ellipse,#122748,#030610);display:grid;place-items:center}
 .aurora-art{width:100%;height:100%;fill:none;stroke-width:1.75;stroke-opacity:.86;stroke-linecap:round;mask-image:linear-gradient(90deg,transparent 1%,black 21%,black 79%,transparent 99%)}
 .grid .aurora-art{position:absolute;inset:0;height:90%}
-.grid[data-group=all] [data-key=aurora]{grid-column:1/-1}
-@media(min-width:701px){.grid[data-group=all] [data-key=aurora] .cover{aspect-ratio:3}}
 
 #case[data-key=forma]{--tint:#42342b;--edge:#191412}
 #case[data-key=helix]{--tint:#17181c;--edge:#101115}

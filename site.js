@@ -20,9 +20,6 @@ const projects = [
   {key:'kosmos',category:'web',name:'Космос',title:'Интерактивный сайт «Космос»',type:'Сайт',
     url:'https://kosmos.spabhaben.men/?lang=ru',shots:[['kosmos','Главная']],
     copy:'Путешествие к Сатурну в десяти главах. При прокрутке меняется ракурс планеты. На интерактивной карте можно проследить за движением восьми планет Солнечной системы.'},
-  {key:'moda',category:'web',name:'Новая Мода',title:'Сайт шоурума «Новая Мода»',type:'Сайт',
-    url:'https://novayamodastore.ru/',shots:[['moda','Главная'],['moda-collection','Коллекция']],
-    copy:'Сайт новосибирского шоурума женской одежды. Посетительницы могут рассмотреть готовые образы, выбрать вещи из коллекции и связаться с шоурумом в мессенджере.'},
   {key:'nix',category:'system',name:'NIX',title:'Система разрешений NIX',type:'Система',
     url:'https://github.com/WeibNicht/NIX',
     copy:'Прототип локальной системы для работы с ИИ-агентами. Перед поиском файлов, правкой кода или запуском тестов агент объясняет цель действия. NIX проверяет запрос по правилам проекта.'},
@@ -50,7 +47,7 @@ const signs=[
   {key:'shift',name:'Сдвиг',title:'Логотип команды «Сдвиг»',
     copy:'Три синих штриха разной длины образуют наклонный знак. Я сместил их по глубине, чтобы при повороте между гранями открывались новые просветы.'}
 ].map(item=>({...item,category:'logo',type:'3D-логотип',model:true}));
-const sequence=['nova','kosmos','moda','daisy','helix','nix','pulse','forma','crush','north','drift','shift','aurora'];
+const sequence=['nova','kosmos','daisy','helix','nix','pulse','forma','crush','north','drift','shift','aurora'];
 const works=sequence.map(id=>[...signs,...projects].find(item=>item.key===id));
 
 const heartIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21C9 18.5 2 14 2 8.2A5.2 5.2 0 0 1 12 6a5.2 5.2 0 0 1 10 2.2C22 14 15 18.5 12 21Z"/></svg>';
@@ -78,7 +75,6 @@ function art(key) {
   const content = {
     forma: () => `<img src="assets/forma.webp" alt=""><span class="identity">Forma<sup>®</sup></span>`,
     kosmos: () => '<img src="assets/kosmos.jpg" alt="">',
-    moda: () => '<img src="assets/moda.jpg" alt="">',
     nix: () => '<img loading="lazy" src="assets/nix.png" alt="">',
     helix: () => '<img src="assets/helix1.webp" alt="">',
     pulse: () => pulse(),
@@ -212,13 +208,9 @@ function showCase(key) {
   } else if (current.shots) {
     demo.innerHTML=`<a class="website" href="${current.url}" target="_blank" rel="noopener" aria-label="Открыть сайт ${current.name}"><img width="1584" height="968"></a>`;
     const screen=$('.website img');
-    function setShot(index){
-      const [asset,label]=current.shots[index];
-      screen.src='assets/'+asset+'.jpg';
-      screen.alt=current.name+' — '+label;
-    }
-    if(key==='kosmos')setShot(0);
-    else choices('Страница',current.shots.map(shot=>shot[1]),0,setShot);
+    const [asset,label]=current.shots[0];
+    screen.src='assets/'+asset+'.jpg';
+    screen.alt=current.name+' — '+label;
   } else if (key==='nix') {
     demo.innerHTML=`<a class="nix-poster" href="${current.url}" target="_blank" rel="noopener" aria-label="Открыть NIX на GitHub"><img src="assets/nix.png" alt="NIX"></a>`;
   } else if (key === 'helix') {
