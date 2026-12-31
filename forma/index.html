@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ru"><head>
+
+<meta charset="utf-8">
+<script>
+  if (location.pathname.endsWith('/index.html')) {
+    history.replaceState(history.state, '', location.pathname.slice(0,-10) + location.search + location.hash);
+  }
+</script><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forma — SH</title>
+<link rel="icon" href="/assets/sh.svg">
+<link rel="stylesheet" href="/examples.css">
+<script defer src="/examples.js?v=13"></script>
+</head>
+<body class="forma">
+<header id="start">
+<nav>
+<a class="word" href="#start">Forma<sup>®</sup></a>
+<div><a href="#project">Проект</a><a href="#studio">Бюро</a></div>
+<a class="go" href="#request">Обсудить проект ↗</a>
+</nav>
+<div class="hero-copy"><small>01 / 2026 &nbsp; &nbsp; RESIDENTIAL</small><h1>Casa Alba</h1></div>
+<a class="more" href="#project" aria-label="Далее">↓</a>
+</header>
+<main>
+<section id="project">
+<div class="intro"><small>01 / CASA ALBA</small><h2>Дом вокруг света</h2></div>
+<div class="column">
+<p>Почти глухой фасад встречает улицу. За входной дверью дом раскрывается в сад, а свет из внутреннего двора попадает даже в дальние комнаты.</p>
+<dl><dt>Площадь</dt><dd>246 м²</dd><dt>Место</dt><dd>Алгарве, Португалия</dd><dt>Материалы</dt><dd>Бетон, дуб, известняк</dd></dl>
+</div></section>
+<figure><img id="slide" src="/assets/interior.jpg" alt="Casa Alba"><figcaption><span id="caption">01 / 03</span><div><button id="prev" aria-label="Назад">←</button><button id="next" aria-label="Вперёд">→</button></div></figcaption></figure>
+<section id="studio"><div><small>02 / FORMA</small><h2>Бюро</h2></div>
+<div class="column"><p>Проектируем дома и интерьеры вместе. На первом выезде смотрим, где дом получит утреннее солнце и как соседи увидят участок со своей террасы.</p>
+<details open><summary>Концепция</summary><p>Сравниваем варианты посадки дома, собираем план и показываем объём в трёхмерной модели.</p></details>
+<details><summary>Рабочий проект</summary><p>Выпускаем чертежи, узлы и спецификации. Согласуем инженерные сети с планировкой.</p></details>
+<details><summary>Авторский надзор</summary><p>Выезжаем на стройку, проверяем образцы материалов и сверяем результат с чертежами.</p></details>
+</div></section>
+<section id="request">
+<div><small>03 / CONTACT</small><h2>Расскажите о доме</h2><p>Демонстрационная форма. Можно подготовить и скачать заявку. Данные останутся в браузере.</p></div>
+<form>
+<label>Задача<select name="service"><option>Частный дом</option><option>Интерьер</option><option>Реконструкция</option></select></label>
+<label>Площадь, м²<input name="area" type="number" min="1" max="100000" required></label>
+<label>Имя<input name="name" required autocomplete="name" maxlength="70"></label>
+<label>Электронная почта<input name="email" type="email" required autocomplete="email"></label>
+<label>Комментарий<textarea name="comment" rows="2" maxlength="700"></textarea></label>
+<button class="go">Подготовить заявку ↗</button>
+<output hidden></output>
+</form>
+</section>
+</main>
+<footer><a id="back" href="/#project/forma">← Портфолио SH</a><span>Forma / DEMO</span><a id="lang" href="?lang=en">EN</a></footer>
+</body></html>

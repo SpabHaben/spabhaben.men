@@ -6,7 +6,7 @@ const projects = [
   {key:'nix',category:'system',name:'NIX',title:'Система разрешений NIX',type:'Система',
     url:'https://github.com/WeibNicht/NIX',
     copy:'Прототип локальной системы для работы с ИИ-агентами. Перед поиском файлов, правкой кода или запуском тестов агент объясняет цель действия. NIX проверяет запрос по правилам проекта.'},
-  {key:'forma',category:'web',name:'Forma',title:'Архитектурное бюро Forma',url:'forma.html',sample:true,
+  {key:'forma',category:'web',name:'Forma',title:'Архитектурное бюро Forma',url:'/forma/',sample:true,
     copy:'Сайт-шаблон для архитектурного бюро. История одного дома от плана до отделки, знакомство с бюро и форма для обсуждения проекта.'},
   {key:'helix',category:'3d',name:'Helix',title:'3D-скульптура Helix',model:true,
     copy:'Гибкая металлическая труба замкнута в трилистник. Поверните узел, чтобы проследить, как свет движется по 184 рёбрам.'},
@@ -84,10 +84,10 @@ function pulse(n=5) {
 
 function art(key) {
   const content = {
-    forma: () => `<img src="assets/forma.webp" alt=""><span class="identity">Forma<sup>®</sup></span>`,
-    kosmos: () => '<img src="assets/kosmos.jpg" alt="">',
-    nix: () => '<img loading="lazy" src="assets/nix.png" alt="">',
-    helix: () => '<img src="assets/helix1.webp" alt="">',
+    forma: () => `<img src="/assets/forma.webp" alt=""><span class="identity">Forma<sup>®</sup></span>`,
+    kosmos: () => '<img src="/assets/kosmos.jpg" alt="">',
+    nix: () => '<img loading="lazy" src="/assets/nix.png" alt="">',
+    helix: () => '<img src="/assets/helix1.webp" alt="">',
     pulse: () => pulse(),
 
   };
@@ -96,7 +96,7 @@ function art(key) {
 gallery.innerHTML = works.map(item=>`
   <article class="card" data-key="${item.key}" data-category="${item.category}">
     <a class="open-project" href="#project/${item.key}" data-project="${item.key}">
-      ${item.category==="poster"?`<span class="cover"><span class="art print ${item.key}"><img loading="lazy" src="assets/${item.key}.svg" alt=""></span></span>`:item.model?`<span class="cover"><span class="art sign ${item.key}"><img src="assets/${item.key==="helix"?"helix1":item.key}.webp" loading="${item.key==='nova'?'eager':'lazy'}" alt=""></span></span>`:art(item.key)}
+      ${item.category==="poster"?`<span class="cover"><span class="art print ${item.key}"><img loading="lazy" src="/assets/${item.key}.svg" alt=""></span></span>`:item.model?`<span class="cover"><span class="art sign ${item.key}"><img src="/assets/${item.key==="helix"?"helix1":item.key}.webp" loading="${item.key==='nova'?'eager':'lazy'}" alt=""></span></span>`:art(item.key)}
       <span class="caption"><strong>${item.title}</strong></span>
     </a>
     <button class="save" data-save="${item.key}">${heartIcon}</button>
@@ -226,14 +226,14 @@ function showCase(key) {
     demo.innerHTML=`<a class="website" href="${current.url}" target="_blank" rel="noopener" aria-label="${lang('Открыть сайт','Visit website')} ${current.name}"><img width="1584" height="968"></a>`;
     const screen=$('.website img');
     const [asset,label]=current.shots[0];
-    screen.src='assets/'+asset+'.jpg';
+    screen.src='/assets/'+asset+'.jpg';
     screen.alt=current.name+' — '+(en?'Home':label);
   } else if (key==='nix') {
-    demo.innerHTML=`<a class="nix-poster" href="${current.url}" target="_blank" rel="noopener" aria-label="${lang('Открыть NIX на GitHub','View NIX on GitHub')}"><img src="assets/nix.png" alt="NIX"></a>`;
+    demo.innerHTML=`<a class="nix-poster" href="${current.url}" target="_blank" rel="noopener" aria-label="${lang('Открыть NIX на GitHub','View NIX on GitHub')}"><img src="/assets/nix.png" alt="NIX"></a>`;
   } else if (current.sample){
     demo.innerHTML=`<a class="open-project template-preview" href="${current.url}" target="_blank" rel="noopener" aria-label="${current.title}">${art(key)}</a>`;
   } else if(current.category==='poster'){
-    demo.innerHTML=`<img class="print-view" src="assets/${key}.svg" alt="${current.title}">`;
+    demo.innerHTML=`<img class="print-view" src="/assets/${key}.svg" alt="${current.title}">`;
   } else if (key==='pulse') {
     demo.innerHTML = `<div class="cover pulse">${pulse()}</div>
       <label class="demo-tools">${lang('Частота','Frequency')}<input type="range" min="1" max="18" value="5"></label>`;
@@ -324,7 +324,7 @@ enterWorks();
 window.addEventListener('pageshow',event=>{
   if(event.persisted)enterWorks();
 });
-$$('nav a[href="about.html"], nav a[href="about-en.html"]').forEach(link=>{
+$$('nav a[href="/about/"], nav a[href="/about-en/"]').forEach(link=>{
   link.addEventListener('click',async event=>{
     if(event.defaultPrevented || event.button!==0 || event.metaKey || event.ctrlKey ||
        event.shiftKey || event.altKey || reduced.matches)return;

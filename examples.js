@@ -32,7 +32,7 @@ if(en){
   if(north)$('header p').textContent='Lofoten, Norway / 3 days / 26 km';
   $('#lang').href=location.pathname;
   $('#lang').textContent='RU';
-  $('#back').href='en.html'+$('#back').hash;
+  $('#back').href='/en/'+$('#back').hash;
 }
 const form=$('form');
 if(north){
@@ -65,7 +65,7 @@ if(north){
   let slide=0;
   function move(delta){
     slide=(slide+delta+pictures.length)%pictures.length;
-    $('#slide').src='assets/'+pictures[slide];
+    $('#slide').src='/assets/'+pictures[slide];
     $('#slide').classList.toggle('plan',slide===2);
     $('#caption').textContent='0'+(slide+1)+' / 03';
   }

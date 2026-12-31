@@ -9,7 +9,7 @@ const createMarkViewer=(()=>{
         const script=document.createElement('script');
         script.onload=()=>resolve(window.marks[key]);
         script.onerror=()=>{pending.delete(key);reject(new Error('mesh unavailable'))};
-        script.src='assets/'+key+'.mesh.js';
+        script.src='/assets/'+key+'.mesh.js';
         document.head.append(script);
       }));
     }
@@ -195,7 +195,7 @@ const createMarkViewer=(()=>{
     const img=view.querySelector('img');
     const note=host.querySelector('.hint');
     const slider=host.querySelector('input');
-    const imagePath=i=>'assets/'+key+(i||key==='helix'?i+1:'')+'.webp';
+    const imagePath=i=>'/assets/'+key+(i||key==='helix'?i+1:'')+'.webp';
     let fallback=false,still=0,step=0;
     let angle=[0,0],canRotate=false,pressed,last,frame=0;
     let petting=false,distance=0,hoverX=0,hoverTime=0;

@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ru">
+<head>
+
+  <meta charset="utf-8">
+<script>
+  if (location.pathname.endsWith('/index.html')) {
+    history.replaceState(history.state, '', location.pathname.slice(0,-10) + location.search + location.hash);
+  }
+</script>
+  <script>
+    // Skip the intro on internal links and history traversal, never on a fresh load.
+    const arrival = performance.getEntriesByType('navigation')[0]?.type;
+    const internal = document.referrer && new URL(document.referrer).origin === location.origin;
+    if (arrival === 'back_forward' || (arrival !== 'reload' && internal)) {
+      document.documentElement.classList.add('returning');
+    }
+  </script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#030304">
+  <title>Обо мне — SH</title>
+  <meta name="description" content="Обо мне и моей работе над сайтами, веб-сервисами, графикой и 3D. Контакты SH.">
+  <link rel="icon" href="/assets/sh.svg">
+  <link rel="stylesheet" href="/site.css?v=11">
+  <link rel="canonical" href="https://spabhaben.men/about/">
+  <script defer src="/common.js?v=13"></script>
+</head>
+<body id="top" class="profile-page">
+  <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" class="icons" aria-hidden="true">
+    <symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h18m-8-8 8 8-8 8"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14m0-14L5 19"/></symbol>
+  </svg>
+  <header class="hero">
+    <div class="orbit" aria-hidden="true">
+      <div class="world">
+      <video id="film" muted playsinline loop preload="metadata" poster="/assets/earth.webp" src="/assets/earth.mp4"></video>
+        <div class="corona"></div>
+        <div class="sky-mask">
+          <svg class="sun" viewBox="0 0 100 100"><circle cx="50" cy="50" r="49"/></svg>
+        </div>
+      </div>
+      <canvas id="stars"></canvas>
+    </div>
+    <div class="wrap bar">
+      <nav aria-label="Навигация">
+        <a href="/">Работы</a>
+        <a href="/about/" aria-current="page">Обо мне</a>
+      </nav>
+      <a class="brand" href="/" aria-label="SH — Портфолио"><span class="sh"></span></a>
+      <div class="actions"><button class="pill start" data-brief>Начать проект <svg><use href="#out"/></svg></button><a class="lang" href="/about-en/" lang="en">EN</a></div>
+    </div>
+  </header>
+  <main class="wrap bio"></main>
+  <footer class="wrap foot">
+    <div class="copyright"><a href="/" aria-label="SH"><span class="sh"></span></a>© 2026</div>
+    <nav aria-label="Ссылки в подвале">
+      <a href="/">Работы</a>
+      <a href="/about/">Обо мне</a>
+      <a href="https://github.com/SpabHaben" target="_blank" rel="noopener">GitHub <svg><use href="#out"/></svg></a>
+    </nav>
+    <a class="email" href="mailto:hello@spabhaben.men">hello@spabhaben.men</a>
+  </footer>
+  <dialog id="brief" aria-labelledby="briefTitle">
+    <div class="dialog-head">
+      <h2 id="briefTitle">Обсудить проект</h2>
+      <button class="icon-button" data-close aria-label="Закрыть"><svg><use href="#close"/></svg></button>
+    </div>
+    <form class="dialog-copy">
+      <p>Расскажите, что хотите сделать и как с вами связаться. Я соберу всё в письмо. Вам останется проверить его и отправить из своей почты.</p>
+      <div class="picker">
+        <span id="serviceLabel">Что нужно сделать?</span>
+        <button id="service" type="button" aria-expanded="false" aria-controls="services" aria-labelledby="serviceLabel chosen"><span id="chosen"></span><i></i></button>
+        <div id="services" hidden></div>
+      </div>
+      <label>Задача<textarea name="goal" maxlength="1600" rows="3" required placeholder="Какую задачу должен решить проект?"></textarea></label>
+      <label>Контакт для ответа<input name="contact" maxlength="160" required placeholder="Почта, телефон или @username"></label>
+      <label>Сроки и бюджет <span>по желанию</span><input name="terms" maxlength="150" placeholder="Например, к августу, до 200 000 ₽"></label>
+      <div class="case-foot">
+        <button class="pill" type="submit" value="mail">Открыть почту <svg><use href="#out"/></svg></button>
+        <button type="submit" value="copy">Скопировать заявку</button>
+      </div>
+      <output role="status"></output>
+    </form>
+  </dialog>
+</body>
+</html>

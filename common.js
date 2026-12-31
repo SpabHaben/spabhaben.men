@@ -41,7 +41,7 @@ function syncFilm() {
 }
 function unavailable() {
   film.hidden = true;
-  $('.world').insertAdjacentHTML('afterbegin','<img class="still" src="assets/earth.webp" alt="">');
+  $('.world').insertAdjacentHTML('afterbegin','<img class="still" src="/assets/earth.webp" alt="">');
 }
 if (film.error) unavailable();
 else film.addEventListener('error', unavailable, {once:true});
