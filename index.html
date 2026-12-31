@@ -3,6 +3,9 @@
 <head>
   <meta charset="utf-8">
   <script>
+    if (location.pathname === '/index.html') {
+      history.replaceState(history.state, '', '/' + location.search + location.hash);
+    }
     // Skip the intro on internal links and history traversal, never on a fresh load.
     const arrival = performance.getEntriesByType('navigation')[0]?.type;
     const internal = document.referrer && new URL(document.referrer).origin === location.origin;
