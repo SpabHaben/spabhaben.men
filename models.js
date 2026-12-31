@@ -20,7 +20,8 @@ const createMarkViewer=(()=>{
     attribute vec3 position, normal;
     uniform vec2 angle, fit;
     uniform vec4 eyelid;
-    varying vec3 n, local;
+    uniform vec3 antenna;
+    varying vec3 n;
     vec3 rotate(vec3 v) {
       vec2 c=cos(angle), s=sin(angle);
       vec3 p=vec3(v.x, c.y*v.y-s.y*v.z, s.y*v.y+c.y*v.z);
@@ -28,18 +29,23 @@ const createMarkViewer=(()=>{
     }
     void main(){
       vec3 point=position*.0001;
-      local=point;
+
       vec3 up=vec3(.107,.986,.13);
       point-=up*dot(point-eyelid.xyz,up)*eyelid.w;
       vec3 xyz=rotate(point);
+      // Bend the stalk progressively from its fixed socket. Move the ball as a unit.
+      if(antenna.z>0.){
+        float t=clamp((dot(point,up)-1.04)/.95,0.,1.);
+        xyz.xy+=antenna.xy*(antenna.z>1. ? 1. : t*t);
+      }
       gl_Position=vec4(xyz.xy*fit,-xyz.z/4.,1.);
       n=rotate(normal);
     }`;
   const fragment=`
     precision highp float;
-    varying vec3 n, local;
+    varying vec3 n;
     uniform vec3 paint;
-    uniform float metal, rough, smile;
+    uniform float metal, rough;
     // Rectangular studio softboxes, reflected by the rotating surface.
     float softbox(vec3 r,vec3 axis,vec2 size,float tilt){
       vec3 z=normalize(axis);
@@ -69,16 +75,6 @@ const createMarkViewer=(()=>{
       vec3 color=paint*L*(1.-metal*.99)+light*mix(mix(vec3(.056),paint,metal),vec3(1.),F);
       color+=F*.14;
       color=clamp((color*(2.51*color+.03))/(color*(2.43*color+.59)+.14),0.,1.);
-      // Visor coordinates in Echo's local frame, before the viewer rotation.
-      if(smile>0.){
-        float x=dot(local,vec3(.9168,-.14795,.37092));
-        float y=dot(local,vec3(.1067,.9858,.1296));
-        float z=dot(local,vec3(-.3849,-.0792,.9196));
-        float u=clamp(x,-.37,.37);
-        float d=length(vec2(x-u,y+.735-1.24*u*u*smile));
-        float lip=(1.-smoothstep(.043,.068,d))*smoothstep(1.16,1.24,z);
-        color=mix(color,vec3(.58,1.,.05),lip*smile);
-      }
       gl_FragColor=vec4(pow(color,vec3(.455)),1.);
     }`;
 
@@ -134,7 +130,7 @@ const createMarkViewer=(()=>{
     gl.useProgram(program);
     gl.enable(gl.DEPTH_TEST);
     const uniforms={};
-    for(const k of ['smile','eyelid','angle','fit','paint','metal','rough']) uniforms[k]=gl.getUniformLocation(program,k);
+    for(const k of ['antenna','eyelid','angle','fit','paint','metal','rough']) uniforms[k]=gl.getUniformLocation(program,k);
     const position=gl.getAttribLocation(program,'position'), normal=gl.getAttribLocation(program,'normal');
     gl.enableVertexAttribArray(position);gl.enableVertexAttribArray(normal);
     const buffers=new Map();
@@ -144,7 +140,7 @@ const createMarkViewer=(()=>{
       gl.bindBuffer(type,buffer);gl.bufferData(type,data,gl.STATIC_DRAW);
       return [buffer,data];
     }
-    function draw(key,angle,zoom,blink=0,smile=0){
+    function draw(key,angle,zoom,mood,projectTip){
       if(!buffers.has(key)){
         buffers.set(key,window.marks[key].map(([material,vert,indices])=>{
           const [v,raw]=upload(gl.ARRAY_BUFFER,vert);
@@ -158,7 +154,10 @@ const createMarkViewer=(()=>{
               return (lo+hi)/20000;
             });
           }
-          return {material,v,i,vertices,eye,count:bytes.length/2};
+          // Echo's orange tip and the chrome part entirely above the visor.
+          const antenna=key!=='echo'?0:material[0]===1?2:
+            material[0]===.88 && vertices[1]>9000?1:0;
+          return {material,v,i,vertices,eye,antenna,count:bytes.length/2};
         }));
       }
       const ratio=Math.min(2,Math.max(window.devicePixelRatio,key==='helix'?1.6:1.25));
@@ -170,12 +169,13 @@ const createMarkViewer=(()=>{
       const parts=buffers.get(key);
       const bounds=projectedBounds(parts,angle);
       const fitted=fitZoom(zoom,width,height,...bounds);
+      if(projectTip)projectTip(angle,fitted,canvas.clientWidth,canvas.clientHeight);
       const scale=fitted*Math.min(width,height)/2.875;
       gl.uniform2f(uniforms.fit,scale/width,scale/height);
       gl.uniform2fv(uniforms.angle,angle);
-      for(const {v,i,material,count,eye} of parts){
-        gl.uniform1f(uniforms.smile,key==='echo' && material[0]===.004 ? smile : 0);
-        if(eye)gl.uniform4f(uniforms.eyelid,...eye,blink);
+      for(const {v,i,material,count,eye,antenna} of parts){
+        gl.uniform3f(uniforms.antenna,mood.x,mood.y,antenna);
+        if(eye)gl.uniform4f(uniforms.eyelid,...eye,eye[0]<0?mood.left:mood.right);
         else gl.uniform4f(uniforms.eyelid,0,0,0,0);
         gl.uniform3fv(uniforms.paint,material.slice(0,3));
         gl.uniform1f(uniforms.rough,material[3]);
@@ -199,14 +199,15 @@ const createMarkViewer=(()=>{
     let fallback=false,still=0,step=0;
     let angle=[0,0],canRotate=false,pressed,last,frame=0;
     let petting=false,distance=0,hoverX=0,hoverTime=0;
-    const mood={smile:0,blink:0,yaw:0,pitch:0};
-    let lastPet=-Infinity, lastTap=-Infinity, taps=0, lastFrame=0, happy=false;
+    const mood={left:0,right:0,yaw:0,pitch:0,x:0,y:0};
+    let lastPet=-Infinity,lastTap=-Infinity,lastFrame=0,tapKind=-1;
+    let pull=null,recoil=null,tip=null;
     function react(pet){
       const now=performance.now();
       if(pet)lastPet=now;
       else{
-        taps=now-lastTap<1300?taps+1:1;
-        if(taps>=3)happy=true;
+        lastPet=-Infinity;
+        tapKind=(tapKind+1)%4;
         lastTap=now;
       }
       note.hidden=true;
@@ -215,23 +216,74 @@ const createMarkViewer=(()=>{
     function animateEcho(){
       const now=performance.now(),dt=Math.min(50,now-lastFrame);
       lastFrame=now;
-      const pet=now-lastPet,tap=now-lastTap;
-      const stroking=pet<900;
-      const target={
-        smile:happy||stroking||tap<1100?1:0,
-        blink:stroking ? .81:tap<145 ? .94:0,
-        yaw:stroking ? .115*Math.sin(now*.006):0,
-        pitch:stroking ? .11:tap<180?-.16:tap<400 ? .055:0
-      };
-      let moving=stroking||tap<1200;
-      for(const k in mood){
+      const tap=now-lastTap;
+      let left=0,right=0,yaw=0,pitch=0;
+      if(recoil){
+        const t=(now-recoil.start)/1000;
+        const spring=reduced.matches || t>.68?0:Math.exp(-8*t)*(Math.cos(19*t)+.42*Math.sin(19*t));
+        mood.x=recoil.x*spring;
+        mood.y=recoil.y*spring;
+        if(t>.68 || reduced.matches)recoil=null;
+      }
+      if(pull || recoil){
+        const strain=Math.min(1,Math.hypot(mood.x,mood.y)*2.5);
+        const wince=pull?strain:Math.max(strain,1-(now-recoil.start)/380);
+        left=.96*wince;right=.84*wince;
+        pitch=.24*wince;
+        yaw=-.16*mood.x+.055*wince*Math.sin(now*.033);
+      }else if(now-lastPet<900){
+        left=right=.81;
+        yaw=.115*Math.sin(now*.006);pitch=.11;
+      }else if(tap<750){
+        const beat=Math.sin(Math.PI*tap/750);
+        switch(tapKind){
+          case 0: // Quick nod
+            left=right=tap<150?.93:0;
+            pitch=-.26*Math.sin(tap*.011)*beat;
+            break;
+          case 1: // Wink
+            left=tap<430?.96:0;
+            yaw=.28*beat;pitch=-.1*beat;
+            break;
+          case 2: // Double blink and shake
+            left=right=tap<115 || (tap>230 && tap<365)?.94:0;
+            yaw=.32*Math.sin(tap*.017)*beat;
+            break;
+          case 3: // Curious sideways glance
+            right=.73*beat;left=-.1*beat;
+            yaw=-.31*beat;pitch=.21*beat;
+        }
+      }
+      const target={left,right,yaw,pitch};
+      let moving=!!recoil || (pull?!!(mood.x||mood.y):now-lastPet<900 || tap<750);
+      for(const k in target){
         const diff=target[k]-mood[k];
         if(Math.abs(diff)<.001){mood[k]=target[k];continue}
-        const tau=k==='blink'?55:k==='smile'?145:105;
+        const tau=k==='left'||k==='right'?52:90;
         mood[k]+=diff*(1-Math.exp(-dt/tau));
         moving=true;
       }
       if(moving)schedule();
+    }
+    function trackTip([yaw,pitch],scale,w,h){
+      // Project the sphere centre with the same rotation and zoom as WebGL.
+      const unit=scale*Math.min(w,h)/5.75;
+      const z=1.962*Math.sin(pitch)+.258*Math.cos(pitch);
+      const x=w/2+unit*(.212*Math.cos(yaw)+z*Math.sin(yaw));
+      const y=h/2-unit*(1.962*Math.cos(pitch)-.258*Math.sin(pitch));
+      if(pull){
+        const dx=(pull.x-x)/unit,dy=(y-pull.y)/unit;
+        const limit=Math.max(1,Math.hypot(dx,dy)/.94);
+        mood.x=dx/limit;
+        mood.y=Math.min(dy/limit,Math.max(0,y/unit-.37));
+      }
+      tip={x:x+unit*mood.x,y:y-unit*mood.y,r:Math.max(21,unit*.39)};
+    }
+    function releaseTip(){
+      if(!pull)return;
+      pull=null;
+      recoil={x:mood.x,y:mood.y,start:performance.now()};
+      schedule();
     }
     function onHead(e){
       const r=view.getBoundingClientRect(),size=Math.min(r.width,r.height)*slider.value;
@@ -245,7 +297,7 @@ const createMarkViewer=(()=>{
       if(canRotate){
         if(key==='echo')animateEcho();
         const pose=reduced.matches?angle:[angle[0]+mood.yaw,angle[1]+mood.pitch];
-        scale=renderer.draw(key,pose,+slider.value,mood.blink,mood.smile);
+        scale=renderer.draw(key,pose,+slider.value,mood,key==='echo'?trackTip:null);
       }else{
         scale=fitZoom(+slider.value,w,h,...stillBounds[key][still]);
         img.style.transform='scale('+scale+')';
@@ -262,7 +314,7 @@ const createMarkViewer=(()=>{
       schedule();
     }
     function reset(){
-      lastTap=lastPet=-Infinity; happy=false; taps=0;
+      lastTap=lastPet=-Infinity; pull=recoil=null; mood.x=mood.y=0;
       still=step=0;
       if(fallback)img.src=imagePath(0);
       angle=[0,0];
@@ -297,11 +349,30 @@ const createMarkViewer=(()=>{
     view.onpointerdown=e=>{
       if(!e.isPrimary || e.button!==0)return;
       view.setPointerCapture(e.pointerId);
+      if(tip && canRotate){
+        const r=view.getBoundingClientRect();
+        const dx=e.clientX-r.left-tip.x,dy=e.clientY-r.top-tip.y;
+        if(Math.hypot(dx,dy)<=tip.r){
+          pressed=e.pointerId;
+          pull={x:tip.x,y:tip.y,dx,dy};
+          recoil=null;lastPet=lastTap=-Infinity;
+          note.hidden=true;
+          return;
+        }
+      }
       petting=key==='echo' && canRotate && onHead(e);
       distance=0;
       pressed=e.pointerId;last=[e.clientX,e.clientY];
     };
     view.onpointermove=e=>{
+      if(pull){
+        if(pressed!==e.pointerId)return;
+        const r=view.getBoundingClientRect();
+        pull.x=e.clientX-r.left-pull.dx;
+        pull.y=e.clientY-r.top-pull.dy;
+        schedule();
+        return;
+      }
       if(pressed!==e.pointerId){
         if(key==='echo' && canRotate && !e.buttons && onHead(e)){
           const now=performance.now();
@@ -324,9 +395,10 @@ const createMarkViewer=(()=>{
       last=[e.clientX,e.clientY];
     };
     view.onpointerup=e=>{
+      if(pull && pressed===e.pointerId){releaseTip();return}
       if(key==='echo' && pressed===e.pointerId && distance<6)react(false);
     };
-    view.onlostpointercapture=()=>{pressed=null};
+    view.onlostpointercapture=e=>{if(pressed===e.pointerId){releaseTip();pressed=null}};
     view.onkeydown=e=>{
       if(e.key==='Home'){e.preventDefault();reset();return}
       if(key==='echo' && (e.key==='Enter'||e.key===' ')){e.preventDefault();react(e.key===' ');return}
