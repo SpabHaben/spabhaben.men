@@ -19,22 +19,27 @@ const createMarkViewer=(()=>{
   const vertex=`
     attribute vec3 position, normal;
     uniform vec2 angle, fit;
-    varying vec3 n;
+    uniform vec4 eyelid;
+    varying vec3 n, local;
     vec3 rotate(vec3 v) {
       vec2 c=cos(angle), s=sin(angle);
       vec3 p=vec3(v.x, c.y*v.y-s.y*v.z, s.y*v.y+c.y*v.z);
       return vec3(c.x*p.x+s.x*p.z, p.y, c.x*p.z-s.x*p.x);
     }
     void main(){
-      vec3 xyz=rotate(position*.0001);
+      vec3 point=position*.0001;
+      local=point;
+      vec3 up=vec3(.107,.986,.13);
+      point-=up*dot(point-eyelid.xyz,up)*eyelid.w;
+      vec3 xyz=rotate(point);
       gl_Position=vec4(xyz.xy*fit,-xyz.z/4.,1.);
       n=rotate(normal);
     }`;
   const fragment=`
     precision highp float;
-    varying vec3 n;
+    varying vec3 n, local;
     uniform vec3 paint;
-    uniform float metal, rough;
+    uniform float metal, rough, smile;
     // Rectangular studio softboxes, reflected by the rotating surface.
     float softbox(vec3 r,vec3 axis,vec2 size,float tilt){
       vec3 z=normalize(axis);
@@ -52,7 +57,7 @@ const createMarkViewer=(()=>{
       vec3 N=normalize(n);
       vec3 R=reflect(vec3(0.,0.,-1.),N);
       float F=pow(1.-clamp(N.z,0.,1.),4.);
-      vec3 light=vec3(.035,.035,.06)+vec3(.19,.21,.27)*max(0.,R.y);
+      vec3 light=vec3(.022,.023,.028)+vec3(.042,.046,.054)*max(0.,R.y);
       light+=vec3(.9,.95,1.)*softbox(R,vec3(-4.,4.,4.),vec2(.21,.76),-.3)*4.;
       light+=vec3(.66,.83,1.)*softbox(R,vec3(3.,4.,-2.),vec2(.5,.4),.15)*6.;
       light+=vec3(1.,.94,.85)*softbox(R,vec3(4.,-3.,3.),vec2(.11,.77),.6)*6.;
@@ -61,15 +66,28 @@ const createMarkViewer=(()=>{
       light+=vec3(3.9)*softbox(R,vec3(1.,1.,6.),vec2(.41,.063),.25);
       float L=.16+.96*max(0.,dot(N,normalize(vec3(-4.,4.,4.))))+
         .4*max(0.,dot(N,normalize(vec3(4.,-3.,3.))))+.54*max(0.,dot(N,normalize(vec3(3.,4.,-2.))));
-      vec3 color=paint*L*(1.-metal*.92)+light*mix(mix(vec3(.056),paint,metal),vec3(1.),F);
-      color+=F*.32;
+      vec3 color=paint*L*(1.-metal*.99)+light*mix(mix(vec3(.056),paint,metal),vec3(1.),F);
+      color+=F*.14;
       color=clamp((color*(2.51*color+.03))/(color*(2.43*color+.59)+.14),0.,1.);
+      // Visor coordinates in Echo's local frame, before the viewer rotation.
+      if(smile>0.){
+        float x=dot(local,vec3(.9168,-.14795,.37092));
+        float y=dot(local,vec3(.1067,.9858,.1296));
+        float z=dot(local,vec3(-.3849,-.0792,.9196));
+        float u=clamp(x,-.37,.37);
+        float d=length(vec2(x-u,y+.735-1.24*u*u*smile));
+        float lip=(1.-smoothstep(.043,.068,d))*smoothstep(1.16,1.24,z);
+        color=mix(color,vec3(.58,1.,.05),lip*smile);
+      }
       gl_FragColor=vec4(pow(color,vec3(.455)),1.);
     }`;
 
   // Measure from the optical centre to the outermost point on each axis.
   // Stored extents of the three transparent Blender stills, including fallback views.
   const stillBounds={
+    echo:[[1,1],[1,1],[1,1]],
+    bloom:[[1,1],[1,1],[1,1]],
+    helix:[[1,1],[1,1],[1,1]],
     nova:[[.902,.779],[.548,.748],[.691,.724]],
     daisy:[[.742,.746],[.593,.769],[.624,.565]],
     crush:[[.745,.855],[.480,.854],[.870,.716]],
@@ -116,7 +134,7 @@ const createMarkViewer=(()=>{
     gl.useProgram(program);
     gl.enable(gl.DEPTH_TEST);
     const uniforms={};
-    for(const k of ['angle','fit','paint','metal','rough']) uniforms[k]=gl.getUniformLocation(program,k);
+    for(const k of ['smile','eyelid','angle','fit','paint','metal','rough']) uniforms[k]=gl.getUniformLocation(program,k);
     const position=gl.getAttribLocation(program,'position'), normal=gl.getAttribLocation(program,'normal');
     gl.enableVertexAttribArray(position);gl.enableVertexAttribArray(normal);
     const buffers=new Map();
@@ -126,15 +144,24 @@ const createMarkViewer=(()=>{
       gl.bindBuffer(type,buffer);gl.bufferData(type,data,gl.STATIC_DRAW);
       return [buffer,data];
     }
-    function draw(key,angle,zoom){
+    function draw(key,angle,zoom,blink=0,smile=0){
       if(!buffers.has(key)){
         buffers.set(key,window.marks[key].map(([material,vert,indices])=>{
           const [v,raw]=upload(gl.ARRAY_BUFFER,vert);
           const [i,bytes]=upload(gl.ELEMENT_ARRAY_BUFFER,indices);
-          return {material,v,i,vertices:new Int16Array(raw.buffer),count:bytes.length/2};
+          const vertices=new Int16Array(raw.buffer);
+          let eye=null;
+          if(key==='echo' && material[0]===.44){
+            eye=[0,1,2].map(axis=>{
+              let lo=Infinity,hi=-Infinity;
+              for(let j=axis;j<vertices.length;j+=6){lo=Math.min(lo,vertices[j]);hi=Math.max(hi,vertices[j])}
+              return (lo+hi)/20000;
+            });
+          }
+          return {material,v,i,vertices,eye,count:bytes.length/2};
         }));
       }
-      const ratio=Math.min(2,Math.max(window.devicePixelRatio,key==='helix'?1.5:1));
+      const ratio=Math.min(2,Math.max(window.devicePixelRatio,key==='helix'?1.6:1.25));
       const width=Math.round(canvas.clientWidth*ratio),height=Math.round(canvas.clientHeight*ratio);
       if(width<1||height<1)return;
       if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height}
@@ -146,7 +173,10 @@ const createMarkViewer=(()=>{
       const scale=fitted*Math.min(width,height)/2.875;
       gl.uniform2f(uniforms.fit,scale/width,scale/height);
       gl.uniform2fv(uniforms.angle,angle);
-      for(const {v,i,material,count} of parts){
+      for(const {v,i,material,count,eye} of parts){
+        gl.uniform1f(uniforms.smile,key==='echo' && material[0]===.004 ? smile : 0);
+        if(eye)gl.uniform4f(uniforms.eyelid,...eye,blink);
+        else gl.uniform4f(uniforms.eyelid,0,0,0,0);
         gl.uniform3fv(uniforms.paint,material.slice(0,3));
         gl.uniform1f(uniforms.rough,material[3]);
         gl.uniform1f(uniforms.metal,material[4]);
@@ -165,14 +195,57 @@ const createMarkViewer=(()=>{
     const img=view.querySelector('img');
     const note=host.querySelector('.hint');
     const slider=host.querySelector('input');
-    let still=0, step=0;
-    let angle=[0,0],active=false,canRotate=false,pressed,last,frame=0;
+    const imagePath=i=>'assets/'+key+(i||key==='helix'?i+1:'')+'.webp';
+    let fallback=false,still=0,step=0;
+    let angle=[0,0],canRotate=false,pressed,last,frame=0;
+    let petting=false,distance=0,hoverX=0,hoverTime=0;
+    const mood={smile:0,blink:0,yaw:0,pitch:0};
+    let lastPet=-Infinity, lastTap=-Infinity, taps=0, lastFrame=0, happy=false;
+    function react(pet){
+      const now=performance.now();
+      if(pet)lastPet=now;
+      else{
+        taps=now-lastTap<1300?taps+1:1;
+        if(taps>=3)happy=true;
+        lastTap=now;
+      }
+      note.hidden=true;
+      schedule();
+    }
+    function animateEcho(){
+      const now=performance.now(),dt=Math.min(50,now-lastFrame);
+      lastFrame=now;
+      const pet=now-lastPet,tap=now-lastTap;
+      const stroking=pet<900;
+      const target={
+        smile:happy||stroking||tap<1100?1:0,
+        blink:stroking ? .81:tap<145 ? .94:0,
+        yaw:stroking ? .115*Math.sin(now*.006):0,
+        pitch:stroking ? .11:tap<180?-.16:tap<400 ? .055:0
+      };
+      let moving=stroking||tap<1200;
+      for(const k in mood){
+        const diff=target[k]-mood[k];
+        if(Math.abs(diff)<.001){mood[k]=target[k];continue}
+        const tau=k==='blink'?55:k==='smile'?145:105;
+        mood[k]+=diff*(1-Math.exp(-dt/tau));
+        moving=true;
+      }
+      if(moving)schedule();
+    }
+    function onHead(e){
+      const r=view.getBoundingClientRect(),size=Math.min(r.width,r.height)*slider.value;
+      const x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;
+      return Math.abs(x)<size*.27 && y<0 && y>-size*.32;
+    }
     function draw(){
       const w=view.clientWidth,h=view.clientHeight;
       if(!w||!h)return;
       let scale;
-      if(active && canRotate){
-        scale=renderer.draw(key,angle,+slider.value);
+      if(canRotate){
+        if(key==='echo')animateEcho();
+        const pose=reduced.matches?angle:[angle[0]+mood.yaw,angle[1]+mood.pitch];
+        scale=renderer.draw(key,pose,+slider.value,mood.blink,mood.smile);
       }else{
         scale=fitZoom(+slider.value,w,h,...stillBounds[key][still]);
         img.style.transform='scale('+scale+')';
@@ -189,11 +262,9 @@ const createMarkViewer=(()=>{
       schedule();
     }
     function reset(){
-      active=false;
+      lastTap=lastPet=-Infinity; happy=false; taps=0;
       still=step=0;
-      if(renderer)renderer.canvas.hidden=true;
-      img.hidden=false;
-      img.src='assets/'+key+'.webp';
+      if(fallback)img.src=imagePath(0);
       angle=[0,0];
       slider.value='1';
       setScale();
@@ -209,19 +280,16 @@ const createMarkViewer=(()=>{
     const observer=new ResizeObserver(schedule);
     observer.observe(view);
     function rotate(dx,dy){
-      if(!canRotate){
+      if(fallback){
         step+=Math.abs(dx)>Math.abs(dy)?dx:dy;
         if(Math.abs(step)>=.35){
           still=(still+Math.sign(step)+3)%3;
-          img.src='assets/'+key+(still?still+1:'')+'.webp';
+          img.src=imagePath(still);
           note.hidden=true;
           step=0;
         }
         return;
       }
-      active=true;
-      renderer.canvas.hidden=false;
-      img.hidden=true;
       angle[0]+=dx;angle[1]+=dy;
       note.hidden=true;
       schedule();
@@ -229,60 +297,60 @@ const createMarkViewer=(()=>{
     view.onpointerdown=e=>{
       if(!e.isPrimary || e.button!==0)return;
       view.setPointerCapture(e.pointerId);
+      petting=key==='echo' && canRotate && onHead(e);
+      distance=0;
       pressed=e.pointerId;last=[e.clientX,e.clientY];
     };
     view.onpointermove=e=>{
-      if(pressed!==e.pointerId)return;
+      if(pressed!==e.pointerId){
+        if(key==='echo' && canRotate && !e.buttons && onHead(e)){
+          const now=performance.now();
+          if(now-hoverTime<180 && Math.abs(e.clientX-hoverX)>14){
+            react(true);
+            hoverX=e.clientX;
+          }else if(now-hoverTime>=180)hoverX=e.clientX;
+          hoverTime=now;
+        }
+        return;
+      }
+      distance+=Math.hypot(e.clientX-last[0],e.clientY-last[1]);
+      if(petting){
+        if(distance>6)react(true);
+        last=[e.clientX,e.clientY];return;
+      }
+      if(key==='echo' && distance<6)return;
       const speed=5/Math.min(view.clientWidth,view.clientHeight);
       rotate((e.clientX-last[0])*speed,(e.clientY-last[1])*speed);
       last=[e.clientX,e.clientY];
     };
+    view.onpointerup=e=>{
+      if(key==='echo' && pressed===e.pointerId && distance<6)react(false);
+    };
     view.onlostpointercapture=()=>{pressed=null};
     view.onkeydown=e=>{
       if(e.key==='Home'){e.preventDefault();reset();return}
+      if(key==='echo' && (e.key==='Enter'||e.key===' ')){e.preventDefault();react(e.key===' ');return}
       const delta={ArrowLeft:[-.2,0],ArrowRight:[.2,0],ArrowUp:[0,-.2],ArrowDown:[0,.2]}[e.key];
       if(!delta)return;
       e.stopPropagation();e.preventDefault();rotate(...delta.map(n=>canRotate?n:n*2));
     };
-    view.ondblclick=reset;
+    if(key!=='echo')view.ondblclick=reset;
     load(key).then(()=>{
       if(!view.isConnected)return;
       if(!renderer)renderer=init();
       if(!renderer)throw Error('WebGL unavailable');
       canRotate=true;
-      renderer.canvas.hidden=true;
       view.append(renderer.canvas);
-      if(still){angle=[0,0];rotate(still===1?-.96:.68,still===1?.21:-.54)}
-    }).catch(()=>{note.textContent='Потяните, чтобы сменить ракурс'});
+      draw();
+    }).catch(()=>{
+      if(!view.isConnected)return;
+      canRotate=false;fallback=true;
+      view.querySelector('canvas')?.remove();
+      img.src=imagePath(0);img.hidden=false;
+      note.textContent=lang('Потяните, чтобы сменить ракурс','Drag to switch views');
+      schedule();
+    });
     return ()=>{observer.disconnect();cancelAnimationFrame(frame)};
   }
-  // Draw only one surface at a time. Stop before handing the shared canvas to another work.
-  mount.spin=stage=>{
-    let frame=0,stopped=false;
-    const poster=stage.querySelector('img');
-    load('helix').then(()=>{
-      if(stopped||!stage.isConnected)return;
-      renderer??=init();
-      if(!renderer)return;
-      const canvas=renderer.canvas;
-      stage.append(canvas);
-      canvas.hidden=false;
-      const start=performance.now();
-      function tick(now){
-        if(stopped||!stage.isConnected)return;
-        const t=(now-start)*.00044;
-        renderer.draw('helix',[t,.26*Math.sin(t*2)],.99);
-        poster.hidden=true;
-        frame=requestAnimationFrame(tick);
-      }
-      tick(start);
-    }).catch(()=>{poster.hidden=false});
-    return ()=>{
-      stopped=true;
-      cancelAnimationFrame(frame);
-      if(renderer?.canvas.parentNode===stage)renderer.canvas.remove();
-      poster.hidden=false;
-    };
-  };
   return mount;
 })();

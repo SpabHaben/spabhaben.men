@@ -2,16 +2,24 @@
 <html lang="ru">
 <head>
   <meta charset="utf-8">
+  <script>
+    // Skip the intro on internal links and history traversal, never on a fresh load.
+    const arrival = performance.getEntriesByType('navigation')[0]?.type;
+    const internal = document.referrer && new URL(document.referrer).origin === location.origin;
+    if (arrival === 'back_forward' || (arrival !== 'reload' && internal)) {
+      document.documentElement.classList.add('returning');
+    }
+  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#030304">
   <title>Обо мне — SH</title>
   <meta name="description" content="Обо мне и моей работе над сайтами, веб-сервисами, графикой и 3D. Контакты SH.">
   <link rel="icon" href="assets/sh.svg">
-  <link rel="stylesheet" href="site.css?v=8">
+  <link rel="stylesheet" href="site.css?v=11">
   <link rel="canonical" href="https://spabhaben.men/about.html">
-  <script defer src="common.js?v=8"></script>
+  <script defer src="common.js?v=11"></script>
 </head>
-<body id="top">
+<body id="top" class="profile-page">
   <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" class="icons" aria-hidden="true">
     <symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
     <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h18m-8-8 8 8-8 8"/></symbol>
@@ -34,25 +42,10 @@
         <a href="about.html" aria-current="page">Обо мне</a>
       </nav>
       <a class="brand" href="index.html" aria-label="SH — Портфолио"><span class="sh"></span></a>
-      <button class="pill start" data-brief>Начать проект <svg><use href="#out"/></svg></button>
+      <div class="actions"><button class="pill start" data-brief>Начать проект <svg><use href="#out"/></svg></button><a class="lang" href="about-en.html" lang="en">EN</a></div>
     </div>
   </header>
-  <main class="wrap bio">
-    <div class="bio-title">
-      <h1>Обо мне</h1>
-      <a class="email" href="mailto:hello@spabhaben.men">hello@spabhaben.men <svg><use href="#out"/></svg></a>
-    </div>
-    <div class="bio-text">
-      <p>Я занимаюсь дизайном и веб-разработкой. Делаю сайты, личные кабинеты и внутренние сервисы. В свободных проектах экспериментирую с типографикой, анимацией и 3D в Blender.</p>
-      <div class="rows">
-        <details><summary>Сайты</summary><p>Продумываю структуру, проектирую страницы и пишу код. Адаптирую интерфейс под телефон, подключаю формы и систему управления контентом.</p></details>
-        <details><summary>Системы</summary><p>Собираю разрозненные данные в одном кабинете. Настраиваю отчёты, фильтры, права доступа и обмен данными с другими сервисами.</p></details>
-        <details><summary>Графика и 3D</summary><p>Моделирую объекты и свет в Blender, готовлю рендеры для веба и создаю интерактивную графику в браузере.</p></details>
-        <details><summary>Как работаю</summary><p>Сначала обсуждаем задачу, объём работ, сроки и стоимость. Согласуем прототип и дизайн. Затем я показываю рабочую версию, тестирую её на разных устройствах и после запуска передаю код и инструкцию.</p></details>
-      </div>
-      <a class="pill" href="index.html">Смотреть работы <svg><use href="#arrow"/></svg></a>
-    </div>
-  </main>
+  <main class="wrap bio"></main>
   <footer class="wrap foot">
     <div class="copyright"><a href="index.html" aria-label="SH"><span class="sh"></span></a>© 2026</div>
     <nav aria-label="Ссылки в подвале">
@@ -64,25 +57,22 @@
   </footer>
   <dialog id="brief" aria-labelledby="briefTitle">
     <div class="dialog-head">
-      <h2 id="briefTitle">Бриф на проект</h2>
+      <h2 id="briefTitle">Обсудить проект</h2>
       <button class="icon-button" data-close aria-label="Закрыть"><svg><use href="#close"/></svg></button>
     </div>
     <form class="dialog-copy">
-      <p>Опишите задачу, затем скопируйте или скачайте бриф. Передайте его разработчику удобным способом. Форма ничего не отправляет.</p>
-      <label>Что нужно сделать?
-        <select name="type">
-          <option>Сайт</option><option>Внутренняя система</option><option>Интерактивная графика</option><option>3D-графика</option><option>Логотип</option><option>Другое</option>
-        </select>
-      </label>
-      <label>Задача
-        <textarea name="goal" rows="4" required placeholder="Например, хочу видеть все заявки из разных каналов в одном месте"></textarea>
-      </label>
-      <label>Сроки и бюджет <span>по желанию</span>
-        <input name="terms" placeholder="Например, к августу, до 200 000 ₽">
-      </label>
+      <p>Расскажите, что хотите сделать и как с вами связаться. Я соберу всё в письмо. Вам останется проверить его и отправить из своей почты.</p>
+      <div class="picker">
+        <span id="serviceLabel">Что нужно сделать?</span>
+        <button id="service" type="button" aria-expanded="false" aria-controls="services" aria-labelledby="serviceLabel chosen"><span id="chosen"></span><i></i></button>
+        <div id="services" hidden></div>
+      </div>
+      <label>Задача<textarea name="goal" maxlength="1600" rows="3" required placeholder="Какую задачу должен решить проект?"></textarea></label>
+      <label>Контакт для ответа<input name="contact" maxlength="160" required placeholder="Почта, телефон или @username"></label>
+      <label>Сроки и бюджет <span>по желанию</span><input name="terms" maxlength="150" placeholder="Например, к августу, до 200 000 ₽"></label>
       <div class="case-foot">
-        <button class="pill" type="submit" value="copy">Скопировать бриф</button>
-        <button type="submit" value="download">Скачать .txt <svg class="down"><use href="#arrow"/></svg></button>
+        <button class="pill" type="submit" value="mail">Открыть почту <svg><use href="#out"/></svg></button>
+        <button type="submit" value="copy">Скопировать заявку</button>
       </div>
       <output role="status"></output>
     </form>

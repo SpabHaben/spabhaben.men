@@ -2,16 +2,24 @@
 <html lang="ru">
 <head>
   <meta charset="utf-8">
+  <script>
+    // Skip the intro on internal links and history traversal, never on a fresh load.
+    const arrival = performance.getEntriesByType('navigation')[0]?.type;
+    const internal = document.referrer && new URL(document.referrer).origin === location.origin;
+    if (arrival === 'back_forward' || (arrival !== 'reload' && internal)) {
+      document.documentElement.classList.add('returning');
+    }
+  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#030304">
   <title>Работы — SH</title>
   <meta name="description" content="Портфолио SH. Сайты, внутренние системы, логотипы, интерактивная графика и 3D в Blender.">
   <link rel="icon" href="assets/sh.svg">
-  <link rel="stylesheet" href="site.css?v=8">
+  <link rel="stylesheet" href="site.css?v=11">
   <link rel="canonical" href="https://spabhaben.men/">
-  <script defer src="common.js?v=8"></script>
-  <script defer src="models.js?v=8"></script>
-  <script defer src="site.js?v=8"></script>
+  <script defer src="common.js?v=11"></script>
+  <script defer src="models.js?v=11"></script>
+  <script defer src="site.js?v=12"></script>
 </head>
 <body id="top">
   <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" class="icons" aria-hidden="true">
@@ -36,7 +44,7 @@
         <a href="about.html">Обо мне</a>
       </nav>
       <h1><a class="brand" href="#top" aria-label="SH — Портфолио"><span class="sh"></span></a></h1>
-      <button class="pill start" data-brief>Начать проект <svg><use href="#out"/></svg></button>
+      <div class="actions"><button class="pill start" data-brief>Начать проект <svg><use href="#out"/></svg></button><a class="lang" href="en.html" lang="en">EN</a></div>
     </div>
   </header>
   <main class="wrap" id="work" aria-label="Портфолио">
@@ -47,6 +55,7 @@
         <button data-filter="web" aria-pressed="false">Сайты</button>
         <button data-filter="system" aria-pressed="false">Системы</button>
         <button data-filter="lab" aria-pressed="false">Графика</button>
+        <button data-filter="poster" aria-pressed="false">Постеры</button>
         <button data-filter="3d" aria-pressed="false">3D</button>
       </div>
       <div class="views" role="group" aria-label="Вид каталога">
@@ -108,25 +117,22 @@
   </dialog>
   <dialog id="brief" aria-labelledby="briefTitle">
     <div class="dialog-head">
-      <h2 id="briefTitle">Бриф на проект</h2>
+      <h2 id="briefTitle">Обсудить проект</h2>
       <button class="icon-button" data-close aria-label="Закрыть"><svg><use href="#close"/></svg></button>
     </div>
     <form class="dialog-copy">
-      <p>Опишите задачу, затем скопируйте или скачайте бриф. Передайте его разработчику удобным способом. Форма ничего не отправляет.</p>
-      <label>Что нужно сделать?
-        <select name="type">
-          <option>Сайт</option><option>Внутренняя система</option><option>Интерактивная графика</option><option>3D-графика</option><option>Логотип</option><option>Другое</option>
-        </select>
-      </label>
-      <label>Задача
-        <textarea name="goal" rows="4" required placeholder="Например, хочу видеть все заявки из разных каналов в одном месте"></textarea>
-      </label>
-      <label>Сроки и бюджет <span>по желанию</span>
-        <input name="terms" placeholder="Например, к августу, до 200 000 ₽">
-      </label>
+      <p>Расскажите, что хотите сделать и как с вами связаться. Я соберу всё в письмо. Вам останется проверить его и отправить из своей почты.</p>
+      <div class="picker">
+        <span id="serviceLabel">Что нужно сделать?</span>
+        <button id="service" type="button" aria-expanded="false" aria-controls="services" aria-labelledby="serviceLabel chosen"><span id="chosen"></span><i></i></button>
+        <div id="services" hidden></div>
+      </div>
+      <label>Задача<textarea name="goal" maxlength="1600" rows="3" required placeholder="Какую задачу должен решить проект?"></textarea></label>
+      <label>Контакт для ответа<input name="contact" maxlength="160" required placeholder="Почта, телефон или @username"></label>
+      <label>Сроки и бюджет <span>по желанию</span><input name="terms" maxlength="150" placeholder="Например, к августу, до 200 000 ₽"></label>
       <div class="case-foot">
-        <button class="pill" type="submit" value="copy">Скопировать бриф</button>
-        <button type="submit" value="download">Скачать .txt <svg class="down"><use href="#arrow"/></svg></button>
+        <button class="pill" type="submit" value="mail">Открыть почту <svg><use href="#out"/></svg></button>
+        <button type="submit" value="copy">Скопировать заявку</button>
       </div>
       <output role="status"></output>
     </form>

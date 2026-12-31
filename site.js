@@ -1,21 +1,4 @@
 'use strict';
-function aurora(depth=64){
-  const paths=[];
-  for(let i=0;i<96;i++){
-    const t=i/95, a=t*Math.PI*2;
-    const points=[];
-    for(let j=0;j<=140;j++){
-      const u=j/140, p=(u-.5)*Math.PI*2;
-      const x=42+916*u+26*Math.sin(a+p);
-      const y=320+Math.sin(p*1.1-.4)*100+Math.cos(a+p*1.6)*depth*1.22+
-        Math.sin(a*2+p*2.7)*38+Math.sin(a-p)*65;
-      points.push(x.toFixed(1)+','+y.toFixed(1));
-    }
-    paths.push(`<polyline points="${points.join(' ')}" stroke="hsl(${165+t*93} 96% ${59+19*Math.sin(t*3)}%)"/>`);
-  }
-  return `<svg class="aurora-art" viewBox="0 0 1000 640" aria-hidden="true">${paths.join('')}</svg>`;
-}
-
 const projects = [
   {key:'kosmos',category:'web',name:'Космос',title:'Интерактивный сайт «Космос»',type:'Сайт',
     url:'https://kosmos.spabhaben.men/?lang=ru',shots:[['kosmos','Главная']],
@@ -23,16 +6,19 @@ const projects = [
   {key:'nix',category:'system',name:'NIX',title:'Система разрешений NIX',type:'Система',
     url:'https://github.com/WeibNicht/NIX',
     copy:'Прототип локальной системы для работы с ИИ-агентами. Перед поиском файлов, правкой кода или запуском тестов агент объясняет цель действия. NIX проверяет запрос по правилам проекта.'},
-  {key:'forma', category:'web', name:'Forma', title:'Сайт архитектурного бюро Forma',
-    type:'Сайт · Концепт', copy:'Главная страница бюро работает как фотоальбом. Можно рассмотреть фасад и интерьер дома, а затем открыть короткий рассказ об архитекторах.'},
-  {key:'helix', category:'3d', name:'Helix', title:'3D-скульптура Helix',
-    type:'3D · Эксперимент', copy:'В Blender я замкнул металлическую ленту в узел и разделил поверхность на 184 ребра. У каждой грани свой блик. Переключите ракурс, чтобы проследить, как они складываются в непрерывную линию.'},
-  {key:'pulse', category:'lab', name:'Пульс', title:'Генеративная айдентика «Пульс»',
-    type:'Графика · Концепт', copy:'Знак собран из лучей переменной длины. Потяните ползунок, чтобы изменить частоту волны и получить другую версию для афиши или обложки.'},
-  {key:'north', category:'web', name:'Север', title:'Сайт экспедиций «Север»',
-    type:'Сайт · Концепт', copy:'Дневник экспедиции помогает оценить маршрут до поездки. Выберите день, чтобы увидеть его протяжённость и главную точку на пути. Маршрут демонстрационный.'},
-  {key:'aurora',category:'lab',name:'Сияние',title:'Световая графика «Сияние»',
-    type:'Графика · Эксперимент',copy:'Световая лента складывается из 96 цветных линий. Измените амплитуду, чтобы увидеть, как волны расходятся и снова собираются в тонкую нить.'}
+  {key:'forma',category:'web',name:'Forma',title:'Архитектурное бюро Forma',url:'forma.html',sample:true,
+    copy:'Сайт-шаблон для архитектурного бюро. История одного дома от плана до отделки, знакомство с бюро и форма для обсуждения проекта.'},
+  {key:'helix',category:'3d',name:'Helix',title:'3D-скульптура Helix',model:true,
+    copy:'Гибкая металлическая труба замкнута в трилистник. Поверните узел, чтобы проследить, как свет движется по 184 рёбрам.'},
+  {key:'pulse',category:'lab',name:'Пульс',title:'Генеративная айдентика «Пульс»',
+    copy:'Знак собран из лучей переменной длины. Потяните ползунок, чтобы изменить частоту волны и получить другую версию для афиши или обложки.'},
+  {key:'echo',category:'3d',name:'Эхо',title:'Робот «Эхо»',model:true,
+    copy:'Карманный робот с мятным корпусом и хромированными наушниками. Коснитесь его или погладьте по макушке. Чтобы повернуть Эхо, потяните за корпус.'},
+  {key:'bloom',category:'3d',name:'Ирис',title:'Скульптура «Ирис»',model:true,
+    copy:'У этой скульптуры шесть лепестков и одна непрерывная поверхность. В зеркальном шаре сходятся блики студийного света.'},
+  {key:'phase',category:'poster',name:'Phase Shift',title:'Постер Phase Shift',copy:'Афиша электронной ночи. Два ряда смещённых линий создают иллюзию вибрации.'},
+  {key:'tidal',category:'poster',name:'Tidal',title:'Постер Tidal',copy:'Плакат о приливах. Каждый срез волны меняет контур синего диска.'},
+  {key:'axis',category:'poster',name:'Axis',title:'Постер Axis',copy:'Афиша выставки кинетической скульптуры. Типографика уравновешивает наклон тяжёлых чёрных форм.'}
 ];
 
 const signs=[
@@ -47,8 +33,33 @@ const signs=[
   {key:'shift',name:'Сдвиг',title:'Логотип команды «Сдвиг»',
     copy:'Три синих штриха разной длины образуют наклонный знак. Я сместил их по глубине, чтобы при повороте между гранями открывались новые просветы.'}
 ].map(item=>({...item,category:'logo',type:'3D-логотип',model:true}));
-const sequence=['nova','kosmos','daisy','helix','nix','pulse','forma','crush','north','drift','shift','aurora'];
-const works=sequence.map(id=>[...signs,...projects].find(item=>item.key===id));
+const english={
+  nova:['Sputnik','Sputnik logo','A chrome star suspended inside an orbital ring. Rotate it to see the studio lights travel from point to point.'],
+  kosmos:['Kosmos','Kosmos interactive website','Explore Saturn in ten chapters. Scroll to change the view, then follow eight planets on the interactive map.'],
+  daisy:['Summer!','Summer! festival mascot','Seven inflated petals and a glossy smile. Turn it sideways to see the raised eyes and rounded edges.'],
+  helix:['Helix','Helix sculpture','A flexible metal tube tied into a trefoil. Turn it to see the light move over its 184 ridges.'],
+  nix:['NIX','NIX permission system','A local prototype for AI agents. Each tool request includes a reason and is checked against project rules.'],
+  pulse:['Pulse','Pulse generative identity','Change the wave frequency to explore variations of this radial graphic.'],
+  forma:['Forma','Forma architecture studio','A website template for an architecture studio, featuring a residential case study, studio profile and project inquiry.'],
+  drift:['Loop','Loop cycling club logo','A ribbon of anodized aluminium twists three times to form a continuous loop.'],
+  shift:['Shift','Shift team logo','Three blue strokes are offset in depth. Turn the mark to see the gaps change.'],
+  crush:['Crush','Crush jewellery logo','A pink plastic heart with two chrome rings. The reverse side reveals the fittings.'],
+  echo:['Echo','Echo robot','A pocket robot with a mint shell and chrome headphones. Tap Echo or stroke the top of its head. Drag the body to rotate.'],
+  bloom:['Iris','Iris sculpture','Six petals form a continuous surface around a mirrored sphere.'],
+  phase:['Phase Shift','Phase Shift poster','Two offset sets of lines make this electronic music poster vibrate.'],
+  tidal:['Tidal','Tidal poster','A study of the tides. Each slice of the wave reshapes the blue disc.'],
+  axis:['Axis','Axis poster','An exhibition poster balancing bold typography against tilted kinetic forms.']
+};
+const sequence=['nova','kosmos','echo','phase','nix','helix','forma','crush','bloom','tidal','drift','daisy','pulse','shift','axis'];
+const works=sequence.map(id=>{
+  const item=[...signs,...projects].find(w=>w.key===id);
+  if(en){
+    [item.name,item.title,item.copy]=english[id];
+    if(item.sample)item.url+='?lang=en';
+    if(id==='kosmos')item.url=item.url.replace('=ru','=en');
+  }
+  return item;
+});
 
 const heartIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21C9 18.5 2 14 2 8.2A5.2 5.2 0 0 1 12 6a5.2 5.2 0 0 1 10 2.2C22 14 15 18.5 12 21Z"/></svg>';
 const saved=new Set();
@@ -68,7 +79,7 @@ function pulse(n=5) {
     blades+=`<path transform="rotate(${i*360/108})" d="M75 -2 L${r} -6 L${r} 5 L75 2Z"/>`;
   }
   return `<svg viewBox="0 0 760 540" class="poster"><g transform="translate(380 270) skewX(-11)">${blades}</g></svg>
-    <span class="pulse-word">Пульс</span><span class="pulse-num">(${String(n).padStart(2,'0')})</span>`;
+    <span class="pulse-word">${lang("Пульс","Pulse")}</span><span class="pulse-num">(${String(n).padStart(2,'0')})</span>`;
 }
 
 function art(key) {
@@ -78,16 +89,15 @@ function art(key) {
     nix: () => '<img loading="lazy" src="assets/nix.png" alt="">',
     helix: () => '<img src="assets/helix1.webp" alt="">',
     pulse: () => pulse(),
-    north: () => `<img loading="lazy" src="assets/sever.webp" alt=""><span class="north-logo">СЕВЕР</span>`,
-    aurora: () => aurora(),
+
   };
   return `<span class="cover" aria-hidden="true"><span class="art ${key}">${content[key]()}</span></span>`;
 }
 gallery.innerHTML = works.map(item=>`
   <article class="card" data-key="${item.key}" data-category="${item.category}">
     <a class="open-project" href="#project/${item.key}" data-project="${item.key}">
-      ${item.model?`<span class="cover"><span class="art sign ${item.key}"><img src="assets/${item.key}.webp" loading="${item.key==='nova'?'eager':'lazy'}" alt=""></span></span>`:art(item.key)}
-      <span class="caption"><strong>${item.title}</strong><span class="meta">${item.type}</span></span>
+      ${item.category==="poster"?`<span class="cover"><span class="art print ${item.key}"><img loading="lazy" src="assets/${item.key}.svg" alt=""></span></span>`:item.model?`<span class="cover"><span class="art sign ${item.key}"><img src="assets/${item.key==="helix"?"helix1":item.key}.webp" loading="${item.key==='nova'?'eager':'lazy'}" alt=""></span></span>`:art(item.key)}
+      <span class="caption"><strong>${item.title}</strong></span>
     </a>
     <button class="save" data-save="${item.key}">${heartIcon}</button>
   </article>`).join('');
@@ -96,57 +106,72 @@ savedFilter.innerHTML=heartIcon;
 function updateHearts(){
   $$('[data-save]').forEach(button=>{
     const key=button.dataset.save;
-    const label=(saved.has(key)?'Убрать из избранного':'В избранное')+' — '+works.find(w=>w.key===key).name;
+    const label=(saved.has(key)?lang('Убрать из избранного','Unsave'):lang('В избранное','Save'))+' — '+works.find(w=>w.key===key).name;
     button.title=label;
     button.setAttribute('aria-label',label);
     button.setAttribute('aria-pressed',saved.has(key));
   });
-  const label='Избранное';
+  const label=lang('Избранное','Favorites');
   savedFilter.title=label;
   savedFilter.setAttribute('aria-label',label);
 }
 updateHearts();
 
 
-let stopSpin;
-function rotateModel(stage,enabled){
-  stopSpin?.();
-  stopSpin=enabled ? createMarkViewer.spin(stage) : null;
-}
-const helixLink=$('[data-project="helix"]');
-const preview=helixLink.querySelector('.helix');
-helixLink.onpointerenter=event=>{
-  if(event.pointerType==='mouse' && !reduced.matches && !project.open) rotateModel(preview,true);
-};
-helixLink.onpointerleave=()=>{if(!project.open)rotateModel(preview,false)};
-reduced.addEventListener('change',()=>rotateModel(preview,false));
-
-function returnToWorks() {
-  const section = $('#work');
-  if (section.getBoundingClientRect().top < 0) section.scrollIntoView({behavior:'instant'});
-}
 function group(value){
   return works.filter(w=> value==='all' || w.category===value || (value==='3d' && w.model) || (value==='saved' && saved.has(w.key)));
 }
 let filter='all';
 gallery.dataset.group=filter;
-function showGroup(value, reset=true){
-  if(reset)returnToWorks();
+let revision=0, leaving=false;
+async function switchRows(change,initial=false){
+  if(leaving)return;
+  leaving=!change;
+  const token=++revision;
+  const animate=async outgoing=>{
+    const rows=[...gallery.children].filter(c=>!c.hidden);
+    // Full-width cards and list view change the actual row boundaries.
+    const tops=rows.map(card=>card.offsetTop);
+    const lines=[...new Set(tops)];
+    const starts=rows.map(card=>{
+      if(!outgoing || !card.getAnimations().length)return {transform:'translateX(0)',opacity:1};
+      const style=getComputedStyle(card);
+      return {transform:style.transform,opacity:style.opacity};
+    });
+    const motions=rows.map((card,i)=>{
+      card.getAnimations().forEach(a=>a.cancel());
+      card.classList.remove('waiting','appearing');
+      const row=lines.indexOf(tops[i]);
+      const side=(row%2?-1:1)*(outgoing?1:-1);
+      const frames=[starts[i],{transform:'translateX('+side*100+'vw)',opacity:0}];
+      return card.animate(outgoing?frames:frames.reverse(),{duration:initial?850:outgoing?300:490,delay:initial?180+row*90:Math.min(row,5)*48,
+        easing:outgoing?'cubic-bezier(.68,0,.8,.42)':'cubic-bezier(.15,.74,.18,1)',fill:'both'});
+    });
+    await Promise.allSettled(motions.map(a=>a.finished));
+    if(!leaving)motions.forEach(a=>a.cancel());
+  };
+  if(!initial && !reduced.matches)await animate(true);
+  if(token!==revision || leaving)return;
+  change();
+  if(!reduced.matches)await animate(false);
+}
+function showGroup(value, motion=true){
   filter=value;
-  gallery.dataset.group=value;
-  selection=group(value);
   buttons.forEach(b=>b.setAttribute('aria-pressed', b.dataset.filter===value));
-  $$('.card').forEach(card=>{
-    card.hidden=!selection.some(w=>w.key===card.dataset.key);
-    if(!reset)return;
-    card.classList.remove('waiting','appearing','filtered');
-    if(!card.hidden) requestAnimationFrame(()=>card.classList.add('filtered'));
-  });
-  $('#no-saved').hidden=selection.length>0;
+  const apply=()=>{
+    gallery.dataset.group=value;
+    selection=group(value);
+    $$('.card').forEach(card=>{card.hidden=!selection.some(w=>w.key===card.dataset.key)});
+    $('#no-saved').hidden=selection.length>0;
+  };
+  if(motion)switchRows(apply);
+  else{revision++;apply()}
 }
 buttons.forEach(button => {
   const value = button.dataset.filter;
-  button.onclick = () => showGroup(value==='saved' && value===filter?'all':value);
+  button.onclick = () => {
+    if(value!==filter || value==='saved')showGroup(value===filter?'all':value);
+  };
 });
 $('#no-saved button').onclick=()=>showGroup('all');
 $$('[data-save]').forEach(button=>button.onclick=()=>{
@@ -159,29 +184,21 @@ $$('[data-save]').forEach(button=>button.onclick=()=>{
 });
 
 $$('[data-view]').forEach(button=>button.onclick=()=>{
-  returnToWorks();
-  gallery.className=button.dataset.view;
-  button.parentElement.classList.toggle('show-list',button.dataset.view==='list');
-  $$('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b===button));
-  $$('.card').forEach(card=>card.classList.remove('waiting','appearing'));
+  if(gallery.className===button.dataset.view)return;
+  switchRows(()=>{
+    gallery.className=button.dataset.view;
+    button.parentElement.classList.toggle('show-list',button.dataset.view==='list');
+    $$('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b===button));
+    showGroup(filter,false);
+  });
 });
 
 const demo = $('#demo');
 let releaseModel;
-function choices(label, names, active, update) {
-  demo.insertAdjacentHTML('beforeend', `<div class="demo-tools">${label}<span role="group" aria-label="${label}">${names.map(name=>`<button>${name}</button>`).join('')}</span></div>`);
-  const buttons = $$('#demo .demo-tools button');
-  function select(index) {
-    buttons.forEach((b,i)=>b.setAttribute('aria-pressed',i===index));
-    update(index);
-  }
-  buttons.forEach((b,i)=>b.onclick=()=>select(i));
-  select(active);
-}
 function showCase(key) {
   releaseModel?.();
   releaseModel=null;
-  rotateModel(preview,false);
+
   current = works.find(w=>w.key===key);
   project.dataset.key=key;
   project.classList.toggle('sculpture', !!current.model);
@@ -190,78 +207,37 @@ function showCase(key) {
   visit.hidden=!current.url;
   if(current.url){
     visit.href=current.url;
-    visit.innerHTML=(key==='nix'?'Открыть на GitHub':'Открыть сайт')+icon('out');
+    visit.innerHTML=(key==='nix'?lang('Открыть на GitHub','View on GitHub'):current.sample?lang('Открыть шаблон','Open template'):lang('Открыть сайт','Visit website'))+icon('out');
   }
   $('#caseTitle').textContent = current.name;
   $('#description').textContent = current.copy;
   if (current.model) {
-    demo.innerHTML=`<div class="model-stage" role="group" tabindex="0" aria-label="${current.name}. Поворот перетаскиванием или стрелками. Двойной щелчок или Home возвращает исходный вид.">
-        <img src="assets/${key}.webp" draggable="false" alt="${current.title}">
+    demo.innerHTML=`<div class="model-stage" role="group" tabindex="0" aria-label="${current.name}. ${lang('Поворот мышью или стрелками. Home для сброса.','Drag or use arrows to rotate. Press Home to reset.')}">
+        <img hidden draggable="false" alt="${current.title}">
       </div>
       <div class="model-tools">
-        <span class="hint" aria-hidden="true">Потяните, чтобы повернуть</span>
-        <button data-zoom="-0.1" aria-label="Уменьшить"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-        <input aria-label="Масштаб" type="range" min="0.5" max="1.5" step=".01" value="1">
-        <button data-zoom="0.1" aria-label="Увеличить"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+        <span class="hint" aria-hidden="true">${lang('Потяните, чтобы повернуть','Drag to rotate')}</span>
+        <button data-zoom="-0.1" aria-label="${lang('Уменьшить','Zoom out')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <input aria-label="${lang('Масштаб','Zoom')}" type="range" min="0.5" max="1.5" step=".01" value="1">
+        <button data-zoom="0.1" aria-label="${lang('Увеличить','Zoom in')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
       </div>`;
     releaseModel=createMarkViewer(demo,key);
   } else if (current.shots) {
-    demo.innerHTML=`<a class="website" href="${current.url}" target="_blank" rel="noopener" aria-label="Открыть сайт ${current.name}"><img width="1584" height="968"></a>`;
+    demo.innerHTML=`<a class="website" href="${current.url}" target="_blank" rel="noopener" aria-label="${lang('Открыть сайт','Visit website')} ${current.name}"><img width="1584" height="968"></a>`;
     const screen=$('.website img');
     const [asset,label]=current.shots[0];
     screen.src='assets/'+asset+'.jpg';
-    screen.alt=current.name+' — '+label;
+    screen.alt=current.name+' — '+(en?'Home':label);
   } else if (key==='nix') {
-    demo.innerHTML=`<a class="nix-poster" href="${current.url}" target="_blank" rel="noopener" aria-label="Открыть NIX на GitHub"><img src="assets/nix.png" alt="NIX"></a>`;
-  } else if (key === 'helix') {
-    demo.innerHTML = '<div class="cover helix"><img alt="Металлическая скульптура в форме узла"></div>';
-    choices('Ракурс',['Оборот','Спереди','Сбоку','Сверху'],reduced.matches?1:0,i=>{
-      const img = $('#demo img');
-      rotateModel($('#demo .helix'),i===0);
-      img.src='assets/helix'+(i||1)+'.webp';
-      if(i && !reduced.matches) img.animate([{opacity:.55,scale:'.96'},{opacity:1,scale:'1'}],{duration:380,easing:'ease-out'});
-    });
-  } else if (key==='north') {
-    demo.innerHTML = '<div class="cover north"><img src="assets/sever.webp" alt="Горная долина над фьордом"><div class="stage" aria-live="polite"></div></div>';
-    choices('Маршрут',['День 1','День 2','День 3'],0,i=>{
-      const [place, distance]=[['Берег фьорда','6 км'],['Горный перевал','12 км'],['Долина озёр','8 км']][i];
-      $('#demo .stage').innerHTML=`<small>СЕВЕР &nbsp; / &nbsp; ДЕНЬ ${i+1} &nbsp; / &nbsp; ${distance}</small>${place}`;
-      $('#demo img').style.transform=['none','scale(1.48) translate(-9%,12%)','scale(1.3) translate(10%,2%)'][i];
-    });
+    demo.innerHTML=`<a class="nix-poster" href="${current.url}" target="_blank" rel="noopener" aria-label="${lang('Открыть NIX на GitHub','View NIX on GitHub')}"><img src="assets/nix.png" alt="NIX"></a>`;
+  } else if (current.sample){
+    demo.innerHTML=`<a class="open-project template-preview" href="${current.url}" target="_blank" rel="noopener" aria-label="${current.title}">${art(key)}</a>`;
+  } else if(current.category==='poster'){
+    demo.innerHTML=`<img class="print-view" src="assets/${key}.svg" alt="${current.title}">`;
   } else if (key==='pulse') {
     demo.innerHTML = `<div class="cover pulse">${pulse()}</div>
-      <label class="demo-tools">Частота<input type="range" min="1" max="18" value="5"></label>`;
+      <label class="demo-tools">${lang('Частота','Frequency')}<input type="range" min="1" max="18" value="5"></label>`;
     $('#demo input').oninput=e=>$('#demo .pulse').innerHTML=pulse(+e.target.value);
-  } else if (key==='aurora') {
-    demo.innerHTML=`<div class="cover aurora">${aurora()}</div>
-      <label class="demo-tools">Амплитуда<input type="range" min="5" max="96" value="64"></label>`;
-    $('#demo input').oninput=e=>$('#demo .aurora').innerHTML=aurora(+e.target.value);
-  } else {
-    demo.innerHTML = '<div class="cover photo"><img alt=""></div>';
-    const photo = $('#demo img');
-    if (key === 'forma') {
-      photo.insertAdjacentHTML('afterend', `<div class="architecture">
-        <span class="identity">Forma<sup>®</sup></span>
-        <button aria-pressed="false">О бюро</button>
-        <div class="about" hidden><strong>Архитектура и интерьеры</strong><p>Проектируем частные дома. Изучаем, как в течение дня меняется свет на участке, и подбираем материалы, которые раскрываются в этом свете.</p></div>
-        <div class="house">Casa Alba <span>01 / 02</span></div>
-      </div>`);
-      const about = $('#demo .about'), info = $('#demo .architecture button');
-      function studio(open) {
-        about.hidden = !open;
-        info.textContent = open ? 'К проекту' : 'О бюро';
-        info.setAttribute('aria-pressed',open);
-        $('#demo .architecture').classList.toggle('dark',open);
-      }
-      info.onclick = () => studio(about.hidden);
-      choices('Casa Alba', ['Фасад','Интерьер'], 0, i => {
-        studio(false);
-        $('#demo .house span').textContent = i ? '02 / 02' : '01 / 02';
-        $('#demo .architecture').classList.toggle('inside',!!i);
-        photo.src = i ? 'assets/interior.jpg' : 'assets/forma.webp';
-        photo.alt = i ? 'Солнечный свет на бетонной стене' : 'Каменный фасад виллы с деревянной отделкой';
-      });
-    }
   }
   $('#position').textContent=(selection.indexOf(current)+1)+' / '+selection.length;
   $('.pager').hidden=selection.length<2;
@@ -284,7 +260,7 @@ share.onclick=async ()=>{
     catch(error){if(error.name==='AbortError')return}
   }
   if(!project.open || data.url!==location.href)return;
-  copyUrl.textContent='Скопировать ссылку';
+  copyUrl.textContent=lang('Скопировать ссылку','Copy link');
   $('#email-url').href='mailto:?subject='+encodeURIComponent(data.title)+'&body='+encodeURIComponent(data.url);
   share.setAttribute('aria-expanded','true');
   options.hidden=false;
@@ -294,8 +270,8 @@ copyUrl.onclick=async ()=>{
   const url=location.href;
   try{
     await navigator.clipboard.writeText(url);
-    copyUrl.textContent='Ссылка скопирована';
-  }catch{window.prompt('Скопируйте ссылку',url)}
+    copyUrl.textContent=lang('Ссылка скопирована','Link copied');
+  }catch{window.prompt(lang('Скопируйте ссылку','Copy link'),url)}
 };
 project.addEventListener('click',event=>{if(!event.target.closest('.sharing'))closeShare()});
 project.addEventListener('focusin',event=>{if(!event.target.closest('.sharing'))closeShare()});
@@ -310,6 +286,7 @@ function browse(direction) {
   const idx=selection.indexOf(current);
   const target=selection[(idx+direction+selection.length)%selection.length];
   history.replaceState(history.state,'','#project/'+target.key);
+  updateLanguageLink();
   showCase(target.key);
 }
 $('#prev').onclick = () => browse(-1);
@@ -322,37 +299,38 @@ project.onkeydown = e => {
 function openLocation(){
   const target=works.find(item=>location.hash==='#project/'+item.key);
   if(target){
-    if(!selection.includes(target)) buttons[0].click();
-    showCase(target.key);
+    if(!selection.includes(target))showGroup("all",false);
+    updateLanguageLink();
+  showCase(target.key);
   }else if(project.open) project.close();
 }
 window.addEventListener('hashchange',openLocation);
 openLocation();
 project.addEventListener('close',()=>{
-  stopSpin?.();
-  stopSpin=null;
+
   releaseModel?.();
   releaseModel=null;
   demo.replaceChildren();
   if(location.hash.startsWith('#project/')) history.replaceState(null,'',location.pathname+location.search);
+  updateLanguageLink();
 });
 
-// Reveal each group once, without delaying keyboard navigation or anchor links.
-if (!reduced.matches && 'IntersectionObserver' in window) {
-  const reveals = new IntersectionObserver(entries => {
-    for (const {target, isIntersecting} of entries) {
-      if (!isIntersecting) continue;
-      target.classList.replace('waiting','appearing');
-      reveals.unobserve(target);
-      target.addEventListener('animationend', () => target.classList.remove('appearing'), {once:true});
-    }
-  }, {rootMargin:'0px 0px -2% 0px'});
-  $$('.work-head,.card,.foot').forEach(node => {
-    const initial = node.getBoundingClientRect().top < innerHeight && scrollY===0 && !location.hash;
-    const index = node.matches('.card') ? [...gallery.children].indexOf(node) % (innerWidth>700?2:1) : 0;
-    node.style.setProperty('--delay', ((initial ? node.matches('.work-head') ? 220 : 320 : 0)+index*80)+'ms');
-    node.classList.add('waiting');
-    reveals.observe(node);
-    node.addEventListener('focusin',()=>node.classList.remove('waiting','appearing'));
-  });
+// SH belongs to the first visit only. The gallery enters on every Works visit.
+function enterWorks(){
+  leaving=false;
+  if(!project.open)switchRows(()=>{},true);
 }
+enterWorks();
+window.addEventListener('pageshow',event=>{
+  if(event.persisted)enterWorks();
+});
+$$('nav a[href="about.html"], nav a[href="about-en.html"]').forEach(link=>{
+  link.addEventListener('click',async event=>{
+    if(event.defaultPrevented || event.button!==0 || event.metaKey || event.ctrlKey ||
+       event.shiftKey || event.altKey || reduced.matches)return;
+    event.preventDefault();
+    if(leaving)return;
+    await switchRows(null);
+    location.assign(link.href);
+  });
+});
